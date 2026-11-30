@@ -5,7 +5,7 @@ objects and many more.
 
   Changes in E-VO 3.10.0:
 
-- Improve NOT handling - did not work correctly in some scenarios
+   - Improve NOT handling - did not work correctly in some scenarios
    - added OPT CANPOOL which enables memory pools only if OS39 is detected
    - added DEBUGLINENOS command line option which allows system generated run
      time exceptions (eg "MEM" "NIL" "INDX") to know which line number and
