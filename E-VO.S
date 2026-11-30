@@ -1861,13 +1861,13 @@ GENLINENO:
 
 	LEA .5(PC),A0
 	MOVE.L	(A0)+,(A4)+		; generate code to set line number 
-	MOVE.L	(A0)+,(A4)+
-	MOVE.L	D0,-6(A4)		; set line number value
+	MOVE.W	(A0)+,(A4)+
+	MOVE.W	D0,-4(A4)		; set line number value
 	MOVE.W D0,LASTDEBUGLINE
 .4:
 	MOVEM.L (A7)+,D0/A0
 	RTS
-.5	MOVE.L #0,-148(A4)
+.5	MOVE.W #0,-146(A4)
 
 		LASTDEBUGLINE: DC.W 0
 		DEBUGLIST:	DC.L	0
