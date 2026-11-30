@@ -1535,3 +1535,392 @@ OBJECT debugdata
 ENDOBJECT
 
 
+
+basic init code (no runbg, no cpu or os checks etc, no extra library opens)
+
+_LVOAllocMem	EQU	-198
+_LVOClose	EQU	-36
+_LVOCloseLibrary	EQU	-414
+_LVOFindTask	EQU	-294
+_LVOForbid	EQU	-132
+_LVOFreeMem	EQU	-210
+_LVOGetMsg	EQU	-372
+_LVOInput	EQU	-54
+_LVOOpenLibrary	EQU	-552
+_LVOOutput	EQU	-60
+_LVORead	EQU	-42
+_LVOReplyMsg	EQU	-378
+_LVOStackSwap	EQU	-732
+_LVOWaitPort	EQU	-384
+_LVOWrite	EQU	-48
+
+
+	MOVEA.L	A0,A5
+	MOVE.L	D0,D5
+	MOVEQ	#20,D7
+	MOVEA.L	4.W,A6
+	SUBA.L	A1,A1
+	JSR	_LVOFindTask(A6)
+	MOVEA.L	D0,A3
+	MOVEQ	#0,D4
+	TST.L	$AC(A3)
+	BNE.S	nowbmsg
+	LEA	$5C(A3),A0
+	JSR	_LVOWaitPort(A6)
+	LEA	$5C(A3),A0
+	JSR	_LVOGetMsg(A6)
+	MOVE.L	D0,D4
+nowbmsg:
+	LEA	dosname(PC),A1
+	MOVEQ	#33,D0
+	JSR	_LVOOpenLibrary(A6)
+	MOVE.L	D0,D3
+	BEQ.S	nodos
+	BSR.S	init2
+	MOVEA.L	D3,A1
+	JSR	_LVOCloseLibrary(A6)
+nodos:
+	TST.L	D4
+	BEQ.W	nowbmsg2
+	JSR	_LVOForbid(A6)
+	MOVEA.L	D4,A1
+	JSR	_LVOReplyMsg(A6)
+nowbmsg2:
+	MOVE.L	D7,D0
+die:
+	RTS
+dosname:
+	DC.B	"dos.library",0
+
+init2:
+	TST.L	D4
+	BEQ.S	LAB_6C
+	LEA	dummycmdline(PC),A5
+	BRA.S	LAB_70
+LAB_6C:
+	MOVE.B	D4,-1(A5,D5.W)
+LAB_70:
+	MOVE.L	#10000,D0
+	MOVEQ	#1,D1
+	SWAP	D1
+	MOVE.L	D0,D2
+	JSR	_LVOAllocMem(A6)
+	MOVE.L	D0,D6
+	BEQ.S	die
+	ADD.L	D2,D0
+	MOVE.L	D0,D5
+	MOVEQ	#-32,D0
+	ADD.L	D5,D0
+	MOVE.L	D0,-(A7)
+	MOVE.L	D0,-(A7)
+	MOVEA.L	D6,A0
+	PEA	$400(A0)
+	MOVEA.L	A7,A0
+	MOVE.L	A7,D2
+	BSR.W	dostackswap
+	MOVE.L	D2,-(A7)
+	ADDA.L	#$00000000,A7
+	LINK.W	A4,#-512
+	LEA	exitroutine(PC),A0
+	CLR.L	-12(A4)
+	CLR.L	-20(A4)
+	MOVE.L	A0,-24(A4)
+	MOVE.L	D6,-64(A4)
+	MOVE.L	D4,-36(A4)
+	MOVE.L	A5,-32(A4)
+	MOVE.L	A6,-40(A4)
+	MOVE.L	A3,-120(A4)
+	LEA	exceptionhandler(PC),A1
+	MOVE.L	A1,-140(A4)
+	LEA	stackcheckhandler(PC),A1
+	MOVE.L	A1,-144(A4)
+	LEA	intuiname(PC),A1
+	MOVEQ	#33,D0
+	JSR	_LVOOpenLibrary(A6)
+	MOVE.L	D0,-48(A4)
+	BEQ.W	nointuition
+	LEA	gfxname(PC),A1
+	MOVEQ	#33,D0
+	JSR	_LVOOpenLibrary(A6)
+	MOVE.L	D0,-52(A4)
+	BEQ.W	nogfxlib
+	MOVE.L	D3,-44(A4)
+	MOVEA.L	D3,A6
+	JSR	_LVOOutput(A6)
+	MOVE.L	D0,-8(A4)
+	JSR	_LVOInput(A6)
+	MOVE.L	D0,-92(A4)
+	MOVE.L	A7,-4(A4)
+	LEA	saveA4(PC),A0
+	MOVE.L	A4,(A0)
+	JSR	gomain
+
+exitroutine:
+	JSR	closecon
+	MOVEA.L	-4(A4),A7
+	MOVEA.L	4.W,A6
+	MOVEA.L	-20(A4),A2
+	MOVE.L	A2,D0
+	BEQ.S	nolinkedmem
+freelinkedmemloop:
+	MOVEA.L	A2,A1
+	MOVE.L	4(A2),D0
+	MOVEA.L	(A2),A2
+	JSR	_LVOFreeMem(A6)
+	MOVE.L	A2,D0
+	BNE.S	freelinkedmemloop
+nolinkedmem:
+	MOVE.L	-44(A4),D3
+	MOVEA.L	-52(A4),A1
+	JSR	_LVOCloseLibrary(A6)
+nogfxlib:
+	MOVEA.L	-48(A4),A1
+	JSR	_LVOCloseLibrary(A6)
+nointuition:
+	MOVE.L	-36(A4),D4
+	MOVE.L	-28(A4),D7
+	MOVEA.L	-64(A4),A5
+	MOVEA.L	-120(A4),A3
+	UNLK	A4
+	ADDA.L	#$00000000,A7
+	MOVEA.L	(A7)+,A0
+	BSR.W	dostackswap
+	LEA	$C(A7),A7
+	MOVE.L	#10000,D0
+	MOVEA.L	A5,A1
+	JMP	_LVOFreeMem(A6)
+
+stackcheckhandler:
+	ADD.L	-64(A4),D0
+	CMPA.L	D0,A7
+	BLE.S	throwstackexcept
+	RTS
+
+throwstackexcept:
+	MOVE.L	#$5354434b,-84(A4)
+	MOVE.L	-148(A4),-96(A4)
+exceptionhandler:
+	MOVE.L	-148(A4),-160(A4)
+	MOVE.L	-152(A4),-156(A4)
+	MOVE.L	-76(A4),D0
+	BEQ.S	LAB_1D2
+	MOVEA.L	D0,A0
+	MOVEA.L	-80(A4),A7
+	MOVEA.L	-88(A4),A5
+	MOVE.L	(A7)+,-88(A4)
+	MOVE.L	(A7)+,-76(A4)
+	MOVE.L	(A7)+,-80(A4)
+	JMP	(A0)
+LAB_1D2:
+	MOVEA.L	-24(A4),A0
+	JMP	(A0)
+
+saveA4:
+	DS.L	1
+intuiname:
+	DC.B	"intuition.library",0
+gfxname:
+	DC.B	"graphics.library",0
+dummycmdline:
+	DS.B	1
+
+dostackswap:
+	CMPI.W	#37,$14(A6)
+	BMI.S	ks13stackswap
+	JMP	_LVOStackSwap(A6)
+ks13stackswap:
+	LEA	$3A(A3),A1
+	MOVE.L	(A0),D0
+	MOVE.L	(A1),(A0)+
+	MOVE.L	D0,(A1)+
+	MOVE.L	(A0),D0
+	MOVE.L	(A1),(A0)+
+	MOVE.L	D0,(A1)
+	SUBQ.L	#8,A1
+	MOVE.L	(A0),(A1)
+	MOVEA.L	(A0),A1
+	MOVE.L	(A7)+,-(A1)
+	MOVE.L	A7,(A0)
+	MOVEA.L	A1,A7
+	RTS
+
+gomain:
+	BSR.W	checkerror
+	TST.L	D2
+	BNE.S	domain
+	MOVE.L	-44(A4),D0
+	BEQ.S	noerror
+	MOVEA.L	D0,A6
+	MOVE.L	A2,D2
+	BEQ.W	noerror
+finderrmsglen:
+	TST.B	(A2)+
+	BNE.S	finderrmsglen
+	MOVE.L	A2,D3
+	SUB.L	D2,D3
+	MOVE.L	-8(A4),D1
+	BEQ.S	noerror
+	JSR	_LVOWrite(A6)
+noerror:
+	RTS
+
+domain:
+	BSR.W	main
+	MOVE.L	D0,-28(A4)
+	RTS
+
+main:
+	LINK.W	A5,#0
+	NOP
+	MOVEQ	#0,D0
+	UNLK	A5
+	RTS
+
+checkerror:
+	MOVEQ	#-1,D2
+	SUBA.L	A2,A2
+	RTS
+
+closecon:
+	MOVE.L	-12(A4),D1
+	BEQ.S	nocon
+	MOVEA.L	-44(A4),A6
+	MOVE.L	D1,D4
+	SUBQ.L	#4,A7
+	MOVE.L	A7,D2
+	MOVEQ	#0,D3
+	JSR	_LVORead(A6)
+	ADDQ.L	#4,A7
+	MOVE.L	D4,D1
+	JSR	_LVOClose(A6)
+nocon:
+	RTS
+
+
+
+  
+opt nostartup init code
+
+	MOVEA.L	4.W,A6
+	MOVEA.L	A0,A5
+	MOVE.L	D0,D7
+	MOVE.L	#$00002710,D0
+	MOVE.L	#$00010000,D1
+	MOVE.L	D0,D2
+	JSR	_LVOAllocMem(A6)
+	TST.L	D0
+	BNE.S	init2
+	MOVEQ	#$14,D0
+	RTS
+saveA4:
+	DS.L	1
+init2:
+	MOVE.L	D0,D6
+	ADD.L	D2,D0
+	JSR	_LVOForbid(A6)
+	EXG	D0,A7
+	MOVE.L	D0,-(A7)
+	ADDA.L	#$00000000,A7
+	LINK.W	A4,#-512
+	JSR	_LVOPermit(A6)
+	MOVE.L	D6,-64(A4)
+	MOVE.L	A6,-40(A4)
+	MOVE.L	A7,-4(A4)
+	LEA	stackcheckhandler(PC),A1
+	MOVE.L	A1,-144(A4)
+	LEA	exceptionhandler(PC),A1
+	MOVE.L	A1,-140(A4)
+	LEA	saveA4(PC),A1
+	MOVE.L	A4,(A1)
+	JSR	gomain
+	JSR	closecon
+	MOVEA.L	-4(A4),A7
+	MOVEA.L	4.W,A6
+	MOVEA.L	-20(A4),A2
+	MOVE.L	A2,D0
+	BEQ.S	nolinkedmem
+freelinkedmemloop:
+	MOVEA.L	A2,A1
+	MOVE.L	4(A2),D0
+	MOVEA.L	(A2),A2
+	JSR	_LVOFreeMem(A6)
+	MOVE.L	A2,D0
+	BNE.S	freelinkedmemloop
+nolinkedmem:
+	MOVE.L	-28(A4),D2
+	UNLK	A4
+	ADDA.L	#$00000000,A7
+	MOVE.L	#$00002710,D0
+	MOVEA.L	(A7)+,A1
+	EXG	A1,A7
+	SUBA.L	D0,A1
+	JSR	_LVOFreeMem(A6)
+	MOVE.L	D2,D0
+	RTS
+stackcheckhandler:
+	ADD.L	-64(A4),D0
+	CMPA.L	D0,A7
+	BLE.S	throwstackexcept
+	RTS
+throwstackexcept:
+	MOVE.L	#$5354434b,-84(A4)
+	MOVE.L	-148(A4),-96(A4)
+exceptionhandler:
+	MOVE.L	-148(A4),-160(A4)
+	MOVE.L	-152(A4),-156(A4)
+	MOVE.L	-76(A4),D0
+	BEQ.S	LAB_F0
+	MOVEA.L	D0,A0
+	MOVEA.L	-80(A4),A7
+	MOVEA.L	-88(A4),A5
+	MOVE.L	(A7)+,-88(A4)
+	MOVE.L	(A7)+,-76(A4)
+	MOVE.L	(A7)+,-80(A4)
+	JMP	(A0)
+LAB_F0:
+	MOVEA.L	-24(A4),A0
+	JMP	(A0)
+gomain:
+	BSR.W	checkerror
+	TST.L	D2
+	BNE.S	domain
+	MOVE.L	-44(A4),D0
+	BEQ.S	noerror
+	MOVEA.L	D0,A6
+	MOVE.L	A2,D2
+	BEQ.W	noerror
+finderrmsglen:
+	TST.B	(A2)+
+	BNE.S	finderrmsglen
+	MOVE.L	A2,D3
+	SUB.L	D2,D3
+	MOVE.L	-8(A4),D1
+	BEQ.S	noerror
+	JSR	_LVOWrite(A6)
+noerror:
+	RTS
+domain:
+	BSR.W	main
+	MOVE.L	D0,-28(A4)
+	RTS
+main:
+	MOVEQ	#0,D0
+	RTS
+checkerror:
+	MOVEQ	#-1,D2
+	SUBA.L	A2,A2
+	RTS
+closecon:
+	MOVE.L	-12(A4),D1
+	BEQ.S	nocon
+	MOVEA.L	-44(A4),A6
+	MOVE.L	D1,D4
+	SUBQ.L	#4,A7
+	MOVE.L	A7,D2
+	MOVEQ	#0,D3
+	JSR	_LVORead(A6)
+	ADDQ.L	#4,A7
+	MOVE.L	D4,D1
+	JSR	_LVOClose(A6)
+nocon:
+	RTS
