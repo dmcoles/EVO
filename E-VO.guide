@@ -5262,6 +5262,16 @@ handle exceptions raised within the scope of that block. Exception blocks
 can be nested and in effect work exactly the same but this gives the
 developer a greater level of control.
 
+When an exception is raised, particularly when debugging it can be useful
+to be able to determine where the exception was raised. E-VO provides for
+this by having two system variables which allow you to know what source
+file (exceptionsrc) and which line number (exception line) caused the
+exception. However it is important to note that these are not tracked by
+default as additional code is needed to be generated within the compiled
+code in order for these to be tracked. the command line option DEBUGLINENOS
+is needed to enable this functionality. If you do not use this option
+then exceptionsrc will always be NIl and exceptionline will always be 0.
+
 @endnode
 @node CH_13B
 @title "13B. using the Raise() function"
