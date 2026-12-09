@@ -483,6 +483,21 @@ PROC test_combined_andalso_orelse()
   assert(result, 'Combined ANDALSO and ORELSE',_SRCLINE_)
 ENDPROC
 
+PROC test_combined_andalso_orelse_withlf()
+  DEF a = 5, b = 10, c = 15
+  DEF result = FALSE
+  
+  IF (
+       (a < 10) ANDALSO
+       (b > 5)
+     ) ORELSE
+        (c > 20)
+    result := TRUE
+  ENDIF
+  
+  assert(result, 'Combined ANDALSO and ORELSE WITH LF',_SRCLINE_)
+ENDPROC
+
 
 /* ============ FLOAT FUNCTIONS - BASIC ============ */
 
@@ -4066,7 +4081,8 @@ PROC main() HANDLE
   test_orelse_both_false()
   test_andalso_short_circuit()
   test_orelse_short_circuit()
-  test_combined_andalso_orelse()  
+  test_combined_andalso_orelse()
+  test_combined_andalso_orelse_withlf()
   
   WriteF('\n--- Comparison Operators ---\n')
   test_comparison()
