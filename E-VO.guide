@@ -2077,7 +2077,7 @@ very useful together with IF sentence.
     is equivalent to:
 
     PROC checkrange(value)
-        IF (value*16-2=2) OR ((value*16-2>10) AND (value*16-2<20)) OR
+        IF (value*16-2=2) ORELSE ((value*16-2>=10) AND (value*16-2<=20)) ORELSE
            (value*16-2=(xyz()-blah+3)) THEN DisplayBeep(NIL)
     ENDPROC
 

@@ -88,7 +88,7 @@ from offset IOFF
   24 *  DEC               25 *. THEN              26    LOOP
   27    ENDLOOP           28 .  DO                29 *  AND
   30 *  OR                31 *  CONST             32 *  OPT
-  33    MODULE            34    STACK             35    EXIT
+  33    MODULE            34    STACK             35 *  EXIT
   36    LARGE             37    ASM               38    NOWARN
   39 *  TO                40 *  STEP              41    ARRAY
   42    STRING            43 *  DIR               44 *  PTR
@@ -100,21 +100,21 @@ from offset IOFF
   60    REG               61 *  END             | 62 *  IS
 | 63 *  NEW             | 64    PUBLIC          | 65    PRIVATE
 | 66    SUPER           | 67    PREPROCESS      | 68 *  LIBRARY
-  69    STRMERGE          70    NOALIGN           71    NOT
+  69    STRMERGE          70    NOALIGN           71 *   NOT
   72    UNION             73    ENDUNION          74    SAFE
-  75    RUNBG             76    OLD               77    EXTRA
-  78    CONT              79    ANDALSO           80    ORELSE
-  81    POOL              82    PURE              83    FATAL
-  84    WARN              85    WITH              86    NOREGS
+  75    RUNBG             76    OLD               77 *  EXTRA
+  78 *  CONT              79 *  ANDALSO           80 *  ORELSE
+  81    POOL              82    PURE              83 *  FATAL
+  84 *  WARN              85 *  WITH              86    NOREGS
   76    FPEXP             88    NOSTARTUP         89    UTILLIB
-  90    INLINE            91    ELSEWHILE         92    ALWAYS
-  93    SECTION           94    CODE              95    DATA
-  96    CHIP              97    FAST              98    OFFSETOF
+  90    INLINE            91 *  ELSEWHILE         92    ALWAYS
+  93 *  SECTION           94    CODE              95    DATA
+  96    CHIP              97    FAST              98 *  OFFSETOF
   99    TRY              100    CATCH            101    ENDTRY
- 102    UNTILN           103    WHILEN           104    ELSEWHILEN
- 105    IFN              106    ELSEIFN          107    EXITN
- 108    CONTN            109    BYTE             110    WORD
- 111    LEGACYINT        112    PSIZEOF          113    ARRAYSIZE
+ 102 *  UNTILN           103 *  WHILEN           104 *  ELSEWHILEN
+ 105 *  IFN              106 *  ELSEIFN          107 *  EXITN
+ 108 *  CONTN            109    BYTE             110    WORD
+ 111    LEGACYINT        112 *  PSIZEOF          113 *  ARRAYSIZE
  114    STACKCHECK       115    GETA4            116    MODSETUP
  117    MODCLEANUP       118    CANPOOL          119    ESTRCONST
  
@@ -1804,13 +1804,13 @@ opt nostartup init code
 	MOVEA.L	4.W,A6
 	MOVEA.L	A0,A5
 	MOVE.L	D0,D7
-	MOVE.L	#$00002710,D0
+	MOVE.L	#10000,D0
 	MOVE.L	#$00010000,D1
 	MOVE.L	D0,D2
 	JSR	_LVOAllocMem(A6)
 	TST.L	D0
 	BNE.S	init2
-	MOVEQ	#$14,D0
+	MOVEQ	#20,D0
 	RTS
 saveA4:
 	DS.L	1
@@ -1850,7 +1850,7 @@ nolinkedmem:
 	MOVE.L	-28(A4),D2
 	UNLK	A4
 	ADDA.L	#$00000000,A7
-	MOVE.L	#$00002710,D0
+	MOVE.L	#10000,D0
 	MOVEA.L	(A7)+,A1
 	EXG	A1,A7
 	SUBA.L	D0,A1

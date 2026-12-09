@@ -3092,14 +3092,6 @@ HEAVYTABLE:
 	CMP.L	ENDECODE,A0
 	BPL.W	.SKIP
 	
-	CMP.W	#IOFF+109,D4
-	BEQ .NSKIP
-	CMP.W	#IOFF+110,D4
-	BEQ .NSKIP
-
-	CMP.W	#IOFF+65,D4
-	BPL.W	.SKIP
-.NSKIP:
 	TST.W	D4
 	BMI.W	.SKIP
 	CMP.L	#BRACKETSBUF,CURBRACK		; OPEN [ ( COUNT
@@ -3169,15 +3161,15 @@ HEAVYTABLE:
 CONTINUEKEY:
 		DC.B	1,0,1,0,1,1,0,1,0,1,1,0	; 0 PROC .. DEFA
 		DC.B	0,0,1,1,1,1,0,1,0,0,0,1	; 12 ENDS .. INC
-		DC.B	1,1,0,0,0,1,1,1,1,0,0,0	; 24 DEC	.. FULL
+		DC.B	1,1,0,0,0,1,1,1,1,0,0,1	; 24 DEC	.. EXIT
 		DC.B	0,0,0,1,1,0,0,1,1,1,1,0	; 36 LARG .. LIST
 		DC.B	1,0,1,0,1,1,1,1,0,0,1,0	; 48 OBJE .. EXPO
-		DC.B	0,1,1,1,0,0,0,0,1,0,0,0	; 60 REG	.. NOT
-		DC.B	0,0,0,0,0,0,0,0,0,0,0,0 ; 72 UNIO .. FATAL
-		DC.B	0,0,0,0,0,0,0,0,0,0,0,0 ; 84 WARN .. DATA
-		DC.B	0,0,0,0,0,0,0,0,0,0,0,0 ; 96 CHIP .. EXITN
-		DC.B	0,0,0,0,0,0,0,0,0,0,0,0 ; 108 CONTN..ARRAYSIZE
-		DC.B	0,0,0,0,0,0				; 114 STACKCHECK..
+		DC.B	0,1,1,1,0,0,0,0,1,0,0,1	; 60 REG	.. NOT
+		DC.B	0,0,0,0,0,1,1,1,1,0,0,1 ; 72 UNIO .. FATAL
+		DC.B	1,1,0,0,0,0,0,1,1,0,0,0 ; 84 WARN .. DATA
+		DC.B	0,0,1,0,0,0,1,1,1,1,1,1 ; 96 CHIP .. EXITN
+		DC.B	1,0,0,0,1,1,0,0,0,0,0,0 ; 108 CONTN..ESTRCONST
+		;120..
 		EVEN
 
 
@@ -10225,8 +10217,8 @@ SRCFN: DC.L 0
 	EROBJLINE:	DC.B	'WITH: %s',10,0
 			DC.B	'$VER:'
 	TITLE:		DC.B	'E-VO',160,'E',160,'Compiler'
-			DC.B	'/Assembler/Linker/PP',160,'v3.10.0',160
-			DC.B	'(30.11.2026)'
+			DC.B	'/Assembler/Linker/PP',160,'v3.10.1-dev',160
+			DC.B	'(09.12.2026)'
 			DC.B	10,'developing as "EC"',160
 			DC.B	'''1991-97',160,'by Wouter van Oortmerssen',10
 			DC.B	'developing as "GEC"',160
