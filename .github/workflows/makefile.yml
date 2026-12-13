@@ -17,21 +17,29 @@ jobs:
             password: ${{ secrets.DOCKER_PASSWORD }}
     steps: 
       - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: 3.11
       - name: run build
         run: |
+           uv python install 3.11
+           uv tool install 'amitools[vamos]@0.9.1'
            vamos -c /usr/amiga/.vamosrc -H disable -m 20000 --cwd esource: -V system:/usr/amiga -V esource:$GITHUB_WORKSPACE make EVO
       - name: compile unit tests (no opti)
         run: |
            vamos -c /usr/amiga/.vamosrc -H disable -m 20000 --cwd esource: -V system:/usr/amiga -V esource:$GITHUB_WORKSPACE EVO unittests
       - name: run unit tests (no opti)
         run: |
-           vamos -c /usr/amiga/.vamosrc -H disable -m 20000 --cwd esource: -V system:/usr/amiga -V esource:$GITHUB_WORKSPACE unittests VAMOS
+           vamos -c /usr/amiga/.vamosrc -H disable -m 20000 --cwd esource: -V system:/usr/amiga -V esource:$GITHUB_WORKSPACE unittests
       - name: compile unit tests (with opti)
         run: |
            vamos -c /usr/amiga/.vamosrc -H disable -m 20000 --cwd esource: -V system:/usr/amiga -V esource:$GITHUB_WORKSPACE EVO unittests OPTI
       - name: run unit tests (with opti)
         run: |
-           vamos -c /usr/amiga/.vamosrc -H disable -m 20000 --cwd esource: -V system:/usr/amiga -V esource:$GITHUB_WORKSPACE unittests VAMOS
+           vamos -c /usr/amiga/.vamosrc -H disable -m 20000 --cwd esource: -V system:/usr/amiga -V esource:$GITHUB_WORKSPACE unittests
       - name: add build artifacts to publish
         run: |
           mkdir output
